@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Django
+backend/venc/
+backend/venv/
+backend/.venv/
+backend/.env
+backend/db.sqlite3
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Flutter
+frontend/flutter_frontend/build/
+frontend/flutter_frontend/.dart_tool/
+frontend/flutter_frontend/.flutter-plugins
+frontend/flutter_frontend/.flutter-plugins-dependencies/
+frontend/flutter_frontend/android/local.properties
+frontend/flutter_frontend/android/.gradle/
+frontend/flutter_frontend/ios/Flutter/ephemeral/
+frontend/flutter_frontend/macos/Flutter/ephemeral/
+frontend/flutter_frontend/windows/flutter/ephemeral/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

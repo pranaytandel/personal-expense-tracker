@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:ffi';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_frontend/models/expnse_model.dart';
@@ -7,7 +7,7 @@ class ExpenseService {
   final Dio _dio = Dio(
     BaseOptions(
       // baseUrl: 'http://10.0.2.2:8000/api/',
-      baseUrl: 'http://192.168.0.100:8000/api/',
+      baseUrl: 'http://192.168.0.103:8000/api/',
       headers: {'Content-Type': 'application/json'},
     ),
   );
@@ -66,11 +66,20 @@ class ExpenseService {
           'amount': amount,
           'category': category,
           'date': date,
-          'desciption': description,
+          'description': description,
         },
       );
     } catch (e) {
       throw Exception('Faild to update Expenses : $e');
+    }
+  }
+
+  // delete method
+  Future<void> DeleteExpenses({required int id}) async {
+    try {
+      await _dio.delete('expenses/$id/');
+    } catch (e) {
+      throw Exception('Field to Delete Data');
     }
   }
 }

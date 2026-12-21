@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter_frontend/models/expnse_model.dart';
 import 'package:flutter_frontend/services/expense_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,10 +68,39 @@ class ExpensesProvider extends ChangeNotifier {
         category: category,
         date: date,
       );
-    } catch (e) {
       await fetchExpense();
+    } catch (e) {
       debugPrint('Error update Expenses : $e');
       rethrow;
     }
+  }
+
+  // delete Method
+  Future<void> DeleteExpenses({required int id}) async {
+    try {
+      await _service.DeleteExpenses(id: id);
+      await fetchExpense();
+    } catch (e) {
+      debugPrint('Erros Delete Expenses : $e');
+      rethrow;
+    }
+  }
+
+  // total expnses
+  double get totalExpnses {
+    return _expenses.fold(0.0, (total, expnses) => total + expnses.amount);
+  }
+
+  int get totalTransaction {
+    return _expenses.length;
+  }
+
+  double get highExpenses {
+    if (expense.isEmpty) {
+      return 0.0;
+    }
+    return _expenses
+        .map((expense) => expense.amount)
+        .reduce((a, b) => a > b ? a : b);
   }
 }

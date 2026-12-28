@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_frontend/models/expnse_model.dart';
 import 'package:flutter_frontend/services/expense_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,5 +103,40 @@ class ExpensesProvider extends ChangeNotifier {
     return _expenses
         .map((expense) => expense.amount)
         .reduce((a, b) => a > b ? a : b);
+  }
+
+  // categor-wise provider calculations
+  Map<String, double> get categoryExpenses {
+    Map<String, double> result = {};
+
+    for (var expense in _expenses) {
+      result[expense.category] =
+          (result[expense.category] ?? 0) + expense.amount;
+    }
+    return result;
+  }
+
+  // percentage track
+  double categoryPercentage(double, amount) {
+    if (totalExpnses == 0) {
+      return 0;
+    }
+    return (amount / totalExpnses) * 100;
+  }
+
+  // category wise provider
+  String selectCategory = 'All Categories';
+  List<Expense> get filterExpenses {
+    if (selectCategory == 'All Categories') {
+      return _expenses;
+    }
+    return _expenses
+        .where((expense) => expense.category == selectCategory)
+        .toList();
+  }
+
+  void filterByCategory(String category) {
+    selectCategory = category;
+    notifyListeners();
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_frontend/models/expnse_model.dart';
 import 'package:flutter_frontend/provider/expenses_provider.dart';
@@ -24,8 +25,29 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
     });
   }
 
+  //getCategory icons
+  IconData getCategoryIcon(String category) {
+    switch (category.toLowerCase()) {
+      case 'food':
+        return Icons.restaurant;
+
+      case 'travel':
+        return Icons.travel_explore;
+
+      case 'shopping':
+        return Icons.shopping_bag;
+
+      case 'bills':
+        return Icons.receipt_long;
+
+      default:
+        return Icons.category;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // provider
     final provider = Provider.of<ExpensesProvider>(context);
 
     return Scaffold(
@@ -46,49 +68,128 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
 
       body: provider.isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // DASHBORAD CARDS
-                // total expenses
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.account_balance_wallet),
-                    title: const Text('Total Expenses'),
-                    trailing: Text(
-                      '₹${provider.totalExpnses.toStringAsFixed(2)}',
+          : SingleChildScrollView(
+              child: Column(
+                children: [
+                  // DASHBORAD CARDS
+                  // total expenses
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.account_balance_wallet),
+                      title: const Text('Total Expenses'),
+                      trailing: Text(
+                        '₹${provider.totalExpnses.toStringAsFixed(2)}',
+                      ),
                     ),
                   ),
-                ),
 
-                // total transaction
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.receipt_long),
-                    title: const Text('Total Transactions'),
-                    trailing: Text('${provider.totalTransaction}'),
-                  ),
-                ),
-
-                // high expenses
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.trending_up),
-                    title: const Text('High Expenses'),
-                    trailing: Text(
-                      '₹${provider.highExpenses.toStringAsFixed(2)}',
+                  // total transaction
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.receipt_long),
+                      title: const Text('Total Transactions'),
+                      trailing: Text('${provider.totalTransaction}'),
                     ),
                   ),
-                ),
 
-                const Divider(),
-                // EXPENSES LIST
-                Expanded(
-                  child: provider.expense.isEmpty
-                      ? const Center(child: Text('NO Expenses Found'))
+                  // high expenses
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.trending_up),
+                      title: const Text('High Expenses'),
+                      trailing: Text(
+                        '₹${provider.highExpenses.toStringAsFixed(2)}',
+                      ),
+                    ),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: const Text(
+                      'Category-Wise Expenese',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  ...provider.categoryExpenses.entries.map((enter) {
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(getCategoryIcon(enter.key)),
+                              title: Text(enter.key),
+                              subtitle: Text(
+                                '${provider.categoryPercentage(enter.value, provider.totalExpnses).toStringAsFixed(2)}%',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              trailing: Text(
+                                '${enter.value.toStringAsFixed(2)}',
+                              ),
+                            ),
+                            LinearProgressIndicator(
+                              value:
+                                  provider.categoryPercentage(
+                                    enter.value,
+                                    provider.totalExpnses,
+                                  ) /
+                                  100,
+                              minHeight: 8,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+
+                  const Divider(),
+
+                  DropdownButton<String>(
+                    value: provider.selectCategory,
+                    isExpanded: true,
+                    items:
+                        [
+                          'All Categories',
+                          'Food',
+                          'Watch',
+                          'Travel',
+                          'Shopping',
+                          'Bills',
+                        ].map((Category) {
+                          return DropdownMenuItem<String>(
+                            value: Category,
+                            child: Text(Category),
+                          );
+                        }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        provider.filterByCategory(value);
+                      }
+                    },
+                  ),
+                  // EXPENSES LIST
+                  provider.filterExpenses.isEmpty
+                      ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(20),
+                            child: Text('NO Expenses Found'),
+                          ),
+                        )
                       : ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
                           itemCount: provider.expense.length,
                           itemBuilder: (context, index) {
-                            final Expense expense = provider.expense[index];
+                            final Expense expense =
+                                provider.filterExpenses[index];
 
                             return ListTile(
                               title: Text(expense.title),
@@ -145,8 +246,8 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
                             );
                           },
                         ),
-                ),
-              ],
+                ],
+              ),
             ),
     );
   }

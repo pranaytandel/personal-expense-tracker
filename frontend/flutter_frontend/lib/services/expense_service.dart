@@ -7,7 +7,7 @@ class ExpenseService {
   final Dio _dio = Dio(
     BaseOptions(
       // baseUrl: 'http://10.0.2.2:8000/api/',
-      baseUrl: 'http://192.168.0.103:8000/api/',
+      baseUrl: 'http://192.168.0.102:8000/api/',
       headers: {'Content-Type': 'application/json'},
     ),
   );

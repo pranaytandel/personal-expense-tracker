@@ -151,7 +151,40 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
                   }),
 
                   const Divider(),
-
+                  // dropdown for datefilter
+                  DropdownButton<String>(
+                    value: provider.selectedDateFilter,
+                    isExpanded: true,
+                    items: ['All Dates', 'Today', 'This Month', 'Custom Date']
+                        .map((filter) {
+                          return DropdownMenuItem<String>(
+                            value: filter,
+                            child: Text(filter),
+                          );
+                        })
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        provider.changeDateFilter(value);
+                      }
+                    },
+                  ),
+                  if (provider.selectedDateFilter == 'Custom Date')
+                    ElevatedButton(
+                      onPressed: () async {
+                        final pickedDate = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime.now(),
+                        );
+                        if (pickedDate != null) {
+                          provider.setCustomeDateFilter(pickedDate);
+                        }
+                      },
+                      child: const Text('Selected Date'),
+                    ),
+                  // for Category
                   DropdownButton<String>(
                     value: provider.selectCategory,
                     isExpanded: true,
@@ -176,7 +209,7 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
                     },
                   ),
                   // EXPENSES LIST
-                  provider.filterExpenses.isEmpty
+                  provider.dateFilteredExpenses.isEmpty
                       ? const Center(
                           child: Padding(
                             padding: EdgeInsets.all(20),
@@ -186,10 +219,10 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
                       : ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: provider.expense.length,
+                          itemCount: provider.dateFilteredExpenses.length,
                           itemBuilder: (context, index) {
                             final Expense expense =
-                                provider.filterExpenses[index];
+                                provider.dateFilteredExpenses[index];
 
                             return ListTile(
                               title: Text(expense.title),

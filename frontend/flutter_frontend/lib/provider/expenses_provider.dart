@@ -4,6 +4,10 @@ import 'package:flutter_frontend/services/expense_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExpensesProvider extends ChangeNotifier {
+  // date filtering
+  String selectedDateFilter = 'All Dates';
+  DateTime? selectedCustomDate;
+
   final ExpenseService _service = ExpenseService();
 
   List<Expense> _expenses = [];
@@ -130,13 +134,62 @@ class ExpensesProvider extends ChangeNotifier {
     if (selectCategory == 'All Categories') {
       return _expenses;
     }
-    return _expenses
-        .where((expense) => expense.category == selectCategory)
-        .toList();
+
+    return _expenses.where((expense) {
+      return expense.category.trim().toLowerCase() ==
+          selectCategory.trim().toLowerCase();
+    }).toList();
   }
 
   void filterByCategory(String category) {
     selectCategory = category;
+    notifyListeners();
+  }
+
+  // Date filtering
+  List<Expense> get dateFilteredExpenses {
+    final now = DateTime.now();
+
+    if (selectedDateFilter == 'Today') {
+      return filterExpenses.where((expense) {
+        final expenseDate = DateTime.parse(expense.date);
+        return expenseDate.year == now.year &&
+            expenseDate.month == now.month &&
+            expenseDate.day == now.day;
+      }).toList();
+    }
+
+    if (selectedDateFilter == 'This Month') {
+      return filterExpenses.where((expense) {
+        final expenseDate = DateTime.parse(expense.date);
+        return isSameMonth(expenseDate, now);
+      }).toList();
+    }
+    if (selectedDateFilter == 'Custom Date' && selectedCustomDate != null) {
+      return filterExpenses.where((expense) {
+        final expenseDate = DateTime.parse(expense.date);
+
+        return expenseDate.year == selectedCustomDate!.year &&
+            expenseDate.month == selectedCustomDate!.month &&
+            expenseDate.day == selectedCustomDate!.day;
+      }).toList();
+    }
+    return filterExpenses;
+  }
+
+  bool isSameMonth(DateTime expenseDate, DateTime now) {
+    return expenseDate.year == now.year && expenseDate.month == now.month;
+  }
+
+  void changeDateFilter(String filter) {
+    selectedDateFilter = filter;
+    notifyListeners();
+  }
+
+  // add custome date
+  void setCustomeDateFilter(DateTime date) {
+    selectedCustomDate = date;
+    selectedDateFilter = 'Custom Date';
     notifyListeners();
   }
 }
